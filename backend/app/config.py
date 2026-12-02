@@ -25,6 +25,9 @@ class Settings:
     # ── Google Gemini ─────────────────────────────────────────────────────
     GEMINI_API_KEY: str = os.getenv("GEMINI_API_KEY", "")
     GEMINI_MODEL: str = os.getenv("GEMINI_MODEL", "gemini-3.1-flash-lite")
+    # Which steps get AI-written narration: "final" (only the recommendation; fast, default),
+    # "all" (every step; slower), "off" (templates only). Numbers never come from the AI either way.
+    LLM_NARRATION: str = os.getenv("LLM_NARRATION", "final").strip().lower()
 
     # ── Telegram Bot API ──────────────────────────────────────────────────
     # Bot token (BotFather). Secret: env only, never logged. Unset: nothing is sent to Telegram.

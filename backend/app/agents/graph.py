@@ -180,6 +180,7 @@ def _llm_agent_reason(
     objective: str,
     context: dict[str, Any],
     fallback_message: str,
+    final: bool = False,
 ) -> Tuple[str, str]:
     """
     Ask Gemini to narrate a decision that has already been computed.
@@ -191,6 +192,9 @@ def _llm_agent_reason(
     _call_stats.last = None
     if not settings.has_gemini or time.monotonic() < _narration_down_until:
         return fallback_message, "template"
+    narration = settings.LLM_NARRATION
+    if narration == "off" or (narration != "all" and not final):
+        return fallback_message, "template"   # speed: only the final recommendation is AI-narrated
     started = time.perf_counter()
     try:
         prompt = (
@@ -728,6 +732,7 @@ def arbitrator_node(state: CascadeGraphState) -> Dict[str, Any]:
         f"⚖️ {w['name']} wins: ₹{w['total_mitigation_cost_inr']:,} spend, P(on-time) {w['confidence_pct']}% "
         f"(95% CI {w.get('confidence_ci_low_pct')}–{w.get('confidence_ci_high_pct')}%), "
         f"lowest expected cost ₹{w['expected_cost_inr']:,}.",
+        final=True,
     )
     log_agent_step(
         factory_id=_factory_of(state),

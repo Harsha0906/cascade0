@@ -39,7 +39,7 @@ export default function SettingsPage() {
           <p className="mt-1 text-charcoal-700 max-w-xl">
             This is set by whoever runs the server, with the <code className="rounded bg-ground px-1.5 py-0.5 text-sm">SOURCING_MODE</code> setting.
             In <strong>simulated</strong> mode, nothing is sent: you type in each supplier's reply yourself.
-            In <strong>telegram</strong> or <strong>whatsapp</strong> mode, enquiries go to suppliers' chats and their replies come back by themselves.
+            In <strong>telegram</strong> mode, enquiries go to suppliers' Telegram chats and their replies come back by themselves.
             It can't be changed from this page.
           </p>
         </Card>

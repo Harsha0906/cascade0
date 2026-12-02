@@ -4,6 +4,40 @@ import unittest
 from unittest import mock
 
 from app.agents import graph
+from app.config import settings as _settings
+
+_PREV_NARRATION = None
+
+
+def setUpModule():
+    # These tests exercise the AI narration path on every step.
+    global _PREV_NARRATION
+    _PREV_NARRATION = _settings.LLM_NARRATION
+    _settings.LLM_NARRATION = "all"
+
+
+def tearDownModule():
+    _settings.LLM_NARRATION = _PREV_NARRATION
+
+
+class NarrationScopeTests(unittest.TestCase):
+    def test_default_final_mode_narrates_only_the_final_step(self):
+        models = mock.Mock()
+        client = mock.Mock(models=models)
+        with mock.patch.object(_settings, "LLM_NARRATION", "final"),              mock.patch.object(graph.settings.__class__, "has_gemini", new_callable=mock.PropertyMock,
+                               return_value=True),              mock.patch.object(graph, "_get_genai_client", return_value=client):
+            out = graph._llm_agent_reason("A", "R", "obj", {}, "template")
+        self.assertEqual(out, ("template", "template"))
+        models.generate_content.assert_not_called()
+
+    def test_off_mode_never_calls_the_ai(self):
+        models = mock.Mock()
+        client = mock.Mock(models=models)
+        with mock.patch.object(_settings, "LLM_NARRATION", "off"),              mock.patch.object(graph.settings.__class__, "has_gemini", new_callable=mock.PropertyMock,
+                               return_value=True),              mock.patch.object(graph, "_get_genai_client", return_value=client):
+            out = graph._llm_agent_reason("A", "R", "obj", {}, "template", final=True)
+        self.assertEqual(out, ("template", "template"))
+        models.generate_content.assert_not_called()
 
 
 class _FailingModels:
